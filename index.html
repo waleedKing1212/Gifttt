@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #140a10 0%, #050507 65%, #000000 100%);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #starsCanvas { z-index: 1; }
+    #fireworksCanvas { z-index: 5; }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      width: 100%;
+      max-width: 500px;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .hidden {
+      display: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 1. شاشة صندوق الهدية */
+    .gift-stage {
+      cursor: pointer;
+    }
+
+    .gift-box {
+      position: relative;
+      width: 150px;
+      height: 130px;
+      margin-bottom: 30px;
+      animation: float 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 25px rgba(212, 175, 55, 0.45));
+      transition: transform 0.5s ease;
+    }
+
+    .box-body {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 95px;
+      background: linear-gradient(145deg, #7a0f22, #43040f);
+      border: 2px solid #d4af37;
+      border-radius: 8px;
+    }
+
+    .box-body::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(90deg, #b8860b, #ffd700, #b8860b);
+    }
+
+    .box-lid {
+      position: absolute;
+      top: 12px;
+      left: -8px;
+      width: calc(100% + 16px);
+      height: 34px;
+      background: linear-gradient(145deg, #911229, #520613);
+      border: 2px solid #ffd700;
+      border-radius: 6px;
+      z-index: 2;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+
+    .box-lid::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(90deg, #b8860b, #ffd700, #b8860b);
+    }
+
+    .bow {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 28px;
+      z-index: 3;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+
+    .bow::before, .bow::after {
+      content: '';
+      position: absolute;
+      width: 30px;
+      height: 26px;
+      border: 5px solid #ffd700;
+      border-radius: 50% 50% 0 50%;
+      background: rgba(255, 215, 0, 0.15);
+    }
+
+    .bow::before {
+      left: 0;
+      transform: rotate(-20deg);
+    }
+
+    .bow::after {
+      right: 0;
+      transform: scaleX(-1) rotate(-20deg);
+    }
+
+    .gift-stage.opening .gift-box {
+      animation: none;
+    }
+
+    .gift-stage.opening .bow {
+      transform: translate(-50%, -95px) rotate(-28deg);
+      opacity: 0;
+    }
+
+    .gift-stage.opening .box-lid {
+      transform: translateY(-95px) rotate(-25deg);
+      opacity: 0;
+    }
+
+    .gift-stage.opening .gift-hint {
+      opacity: 0;
+    }
+
+    .gift-hint {
+      font-size: 1.2rem;
+      color: #f5d06f;
+      letter-spacing: 0.5px;
+      animation: pulse 1.8s ease-in-out infinite;
+      text-shadow: 0 0 12px rgba(245, 208, 111, 0.5);
+      transition: opacity 0.4s ease;
+    }
+
+    /* 2. شاشة الاحتفال النهائية */
+    .reveal-card {
+      animation: riseFromBox 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .big-heart-wrapper {
+      position: relative;
+      width: 240px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 0 28px rgba(177, 18, 38, 0.85)) drop-shadow(0 0 6px rgba(255, 215, 0, 0.6));
+      animation: heartbeat 1.6s ease-in-out infinite 1.2s;
+    }
+
+    .big-heart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .divider {
+      width: 140px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #d4af37, transparent);
+      margin: 6px auto 16px;
+    }
+
+    .ny-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.45rem;
+      letter-spacing: 4px;
+      color: #ffffff;
+      text-shadow: 0 0 15px rgba(255, 215, 0, 0.35);
+    }
+
+    .ny-year {
+      font-family: 'Cinzel', serif;
+      font-size: 3.8rem;
+      font-weight: 800;
+      background: linear-gradient(180deg, #fff3b0 0%, #d4af37 60%, #9b7010 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+      margin-top: 4px;
+      filter: drop-shadow(0 0 25px rgba(212, 175, 55, 0.55));
+    }
+
+    .tap-more {
+      margin-top: 26px;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.09); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.06); }
+    }
+
+    @keyframes riseFromBox {
+      0% {
+        opacity: 0;
+        transform: translateY(140px) scale(0.25);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-15px) scale(1.05);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starsCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <!-- 1) شاشة صندوق الهدية -->
+  <div class="stage gift-stage" id="giftStage">
+    <div class="gift-box">
+      <div class="bow"></div>
+      <div class="box-lid"></div>
+      <div class="box-body"></div>
+    </div>
+    <div class="gift-hint">اضغطي على الصندوق ✨</div>
+  </div>
+
+  <!-- 2) شاشة الاحتفال النهائية مع القلب الكبير والاسم مدمج جواه -->
+  <div class="stage reveal-card hidden" id="revealCard">
+    <div class="big-heart-wrapper">
+      <svg class="big-heart-svg" viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="heartGrad" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#ff3b5c" />
+            <stop offset="55%" stop-color="#b11226" />
+            <stop offset="100%" stop-color="#5a0510" />
+          </radialGradient>
+          <linearGradient id="goldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff3b0" />
+            <stop offset="50%" stop-color="#d4af37" />
+            <stop offset="100%" stop-color="#9b7010" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M120 205 C120 205 18 140 18 72 C18 35 48 12 80 12 C100 12 114 24 120 38 C126 24 140 12 160 12 C192 12 222 35 222 72 C222 140 120 205 120 205 Z"
+          fill="url(#heartGrad)"
+          stroke="url(#goldBorder)"
+          stroke-width="5"
+        />
+        <text
+          x="120"
+          y="108"
+          text-anchor="middle"
+          dominant-baseline="middle"
+          fill="#ffe07d"
+          font-family="Cinzel, serif"
+          font-size="46"
+          font-weight="800"
+          letter-spacing="3"
+          direction="ltr"
+          style="filter: drop-shadow(0 3px 6px rgba(0,0,0,0.8));"
+        >Mero</text>
+      </svg>
+    </div>
+    <div class="divider"></div>
+    <div class="ny-title">HAPPY NEW YEAR</div>
+    <div class="ny-year">2027</div>
+    <div class="tap-more">اضغطي في أي مكان لمفرقعات أكثر ✨</div>
+  </div>
+
+  <script>
+    const giftStage = document.getElementById('giftStage');
+    const revealCard = document.getElementById('revealCard');
+
+    let opening = false;
+    let celebrationStarted = false;
+
+    giftStage.addEventListener('click', () => {
+      if (opening) return;
+      opening = true;
+
+      giftStage.classList.add('opening');
+
+      setTimeout(() => {
+        giftStage.classList.add('hidden');
+        revealCard.classList.remove('hidden');
+        celebrationStarted = true;
+        launchBurst(window.innerWidth / 2, window.innerHeight / 2.6, 80);
+        setInterval(() => {
+          const x = Math.random() * window.innerWidth * 0.8 + window.innerWidth * 0.1;
+          const y = Math.random() * window.innerHeight * 0.5 + window.innerHeight * 0.1;
+          launchBurst(x, y, 45);
+        }, 950);
+      }, 450);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!celebrationStarted) return;
+      launchBurst(e.clientX, e.clientY, 55);
+    });
+
+    /* النجوم في الخلفية */
+    const starsCanvas = document.getElementById('starsCanvas');
+    const sCtx = starsCanvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvases() {
+      starsCanvas.width = fireworksCanvas.width = window.innerWidth;
+      starsCanvas.height = fireworksCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 110 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 1.6 + 0.3,
+        a: Math.random(),
+        d: Math.random() * 0.02 + 0.005
+      }));
+    }
+
+    /* المفرقعات */
+    const fireworksCanvas = document.getElementById('fireworksCanvas');
+    const fCtx = fireworksCanvas.getContext('2d');
+    const colors = ['#ffd700', '#ffdf73', '#b11226', '#ff4d6d', '#ffffff', '#f5b041'];
+    let particles = [];
+
+    function launchBurst(x, y, count = 50) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = Math.random() * 5.2 + 1.8;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.018 + 0.012,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: Math.random() * 2.8 + 1.2
+        });
+      }
+    }
+
+    function animate() {
+      // رسم النجوم
+      sCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      for (const st of stars) {
+        st.a += st.d;
+        const alpha = (Math.sin(st.a) + 1) / 2;
+        sCtx.fillStyle = `rgba(255, 235, 180, ${alpha * 0.8})`;
+        sCtx.beginPath();
+        sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        sCtx.fill();
+      }
+
+      // رسم المفرقعات مع الحفاظ على شفافية الخلفية لظهور النجوم
+      fCtx.globalCompositeOperation = 'destination-out';
+      fCtx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+      fCtx.fillRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+      fCtx.globalCompositeOperation = 'source-over';
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        fCtx.globalAlpha = p.alpha;
+        fCtx.fillStyle = p.color;
+        fCtx.beginPath();
+        fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fCtx.fill();
+      }
+      fCtx.globalAlpha = 1;
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+    animate();
+  </script>
+</body>
+</html>
